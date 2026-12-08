@@ -4,7 +4,7 @@
 
 ## Current status
 
-The repository is at **Phase 0 — Project bootstrap**. The Android Compose shell, initial Rust workspace, UniFFI facade scaffold, and CI workflow are being established. Playback, streaming providers, downloads, and feature parity are not yet implemented.
+Phase 0 (project bootstrap) and Phase 1 (core application foundation) are implemented on the current feature branch and undergoing CI/device validation. The current app includes a local mock music catalog, search, Room-backed library, persisted appearance settings, and a Rust/UniFFI proof of concept. Playback and real streaming providers are intentionally outside these phases.
 
 ## Project structure
 
