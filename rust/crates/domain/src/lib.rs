@@ -19,12 +19,19 @@ pub enum DomainError {
 
 impl TrackMetadata {
     pub fn validate(self) -> Result<Self, DomainError> {
-        if self.title.trim().is_empty() { return Err(DomainError::EmptyTitle); }
-        if self.artist.trim().is_empty() { return Err(DomainError::EmptyArtist); }
+        if self.title.trim().is_empty() {
+            return Err(DomainError::EmptyTitle);
+        }
+        if self.artist.trim().is_empty() {
+            return Err(DomainError::EmptyArtist);
+        }
         Ok(Self {
             title: self.title.trim().to_owned(),
             artist: self.artist.trim().to_owned(),
-            album: self.album.map(|value| value.trim().to_owned()).filter(|value| !value.is_empty()),
+            album: self
+                .album
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty()),
         })
     }
 }
@@ -36,8 +43,12 @@ mod tests {
     #[test]
     fn metadata_is_normalized() {
         let track = TrackMetadata {
-            title: "  Song  ".into(), artist: " Artist ".into(), album: Some(" Album ".into())
-        }.validate().unwrap();
+            title: "  Song  ".into(),
+            artist: " Artist ".into(),
+            album: Some(" Album ".into()),
+        }
+        .validate()
+        .unwrap();
         assert_eq!(track.title, "Song");
         assert_eq!(track.artist, "Artist");
         assert_eq!(track.album.as_deref(), Some("Album"));
@@ -46,8 +57,11 @@ mod tests {
     #[test]
     fn empty_title_is_rejected() {
         let result = TrackMetadata {
-            title: " ".into(), artist: "Artist".into(), album: None
-        }.validate();
+            title: " ".into(),
+            artist: "Artist".into(),
+            album: None,
+        }
+        .validate();
         assert_eq!(result, Err(DomainError::EmptyTitle));
     }
 }
