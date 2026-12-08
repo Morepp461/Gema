@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,12 +45,12 @@ private fun GemaRoot(container: AppContainer) {
     val theme by container.settings.theme.collectAsStateWithLifecycle(initialValue = ThemePreference.SYSTEM)
     GemaTheme(theme) {
         val navController = rememberNavController()
-        val destinations = Destination.entries
         Scaffold(
             bottomBar = {
                 NavigationBar {
-                    destinations.forEach { destination ->
+                    Destination.entries.forEach { destination ->
                         val selected = currentRoute(navController) == destination.route
+                        val label = stringResource(destination.labelRes)
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
@@ -67,10 +70,10 @@ private fun GemaRoot(container: AppContainer) {
                                         Destination.HISTORY -> Icons.Rounded.History
                                         Destination.SETTINGS -> Icons.Rounded.Settings
                                     },
-                                    contentDescription = destination.label
+                                    contentDescription = label
                                 )
                             },
-                            label = { Text(destination.label) }
+                            label = { Text(label) }
                         )
                     }
                 }
@@ -87,8 +90,8 @@ private fun GemaRoot(container: AppContainer) {
                     val vm: SearchViewModel = viewModel(factory = SimpleFactory { SearchViewModel(container.musicRepository) })
                     var query by rememberSaveable { mutableStateOf("") }
                     val state by vm.state.collectAsStateWithLifecycle()
-                    Column(Modifier.fillMaxSize().padding(20.dp)) {
-                        Text("Explore", style = MaterialTheme.typography.headlineMedium)
+                    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.nav_search), style = MaterialTheme.typography.headlineMedium)
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it; vm.search(it) },
@@ -96,14 +99,15 @@ private fun GemaRoot(container: AppContainer) {
                             placeholder = { Text(stringResource(R.string.search_hint)) },
                             singleLine = true
                         )
-                        TrackList(state)
+                        if (query.isBlank()) Text(stringResource(R.string.search_empty))
+                        else TrackList(state)
                     }
                 }
                 composable(Destination.LIBRARY.route) {
                     val vm: LibraryViewModel = viewModel(factory = SimpleFactory { LibraryViewModel(container.musicRepository) })
                     val tracks by vm.tracks.collectAsStateWithLifecycle(initialValue = emptyList())
                     Column(Modifier.fillMaxSize().padding(20.dp)) {
-                        Text("Library", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.nav_library), style = MaterialTheme.typography.headlineMedium)
                         if (tracks.isEmpty()) Text(stringResource(R.string.library_empty))
                         else TrackItems(tracks)
                     }
@@ -119,16 +123,16 @@ private fun GemaRoot(container: AppContainer) {
                                     selected = selected == option,
                                     onClick = { selected = option; scope.launch { container.settings.setTheme(option) } }
                                 )
-                                Text(option.name.lowercase().replaceFirstChar { it.uppercase() })
+                                Text(stringResource(option.labelRes))
                             }
                         }
                     }
                 }
                 composable(Destination.DOWNLOADS.route) {
-                    EmptyDestination("Downloads", "Downloads will appear here when offline support is implemented.")
+                    EmptyDestination(R.string.downloads_title, R.string.downloads_placeholder)
                 }
                 composable(Destination.HISTORY.route) {
-                    EmptyDestination("History", "Listening history will appear here.")
+                    EmptyDestination(R.string.history_title, R.string.history_placeholder)
                 }
             }
         }
@@ -139,7 +143,12 @@ private fun GemaRoot(container: AppContainer) {
 private fun TrackScreen(state: TrackListState) {
     LazyColumn(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            Text("Gema", style = MaterialTheme.typography.displaySmall, color = GemaGold)
+            Image(
+                painter = painterResource(R.drawable.gema_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(104.dp),
+                contentScale = ContentScale.Fit
+            )
             Text(stringResource(R.string.home_greeting), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.home_discover), style = MaterialTheme.typography.titleLarge)
@@ -153,7 +162,7 @@ private fun TrackList(state: TrackListState) {
     when {
         state.loading -> CircularProgressIndicator()
         state.error != null -> Text(state.error, color = MaterialTheme.colorScheme.error)
-        state.items.isEmpty() -> Text("No matching music yet.")
+        state.items.isEmpty() -> Text(stringResource(R.string.no_results))
         else -> TrackItems(state.items)
     }
 }
@@ -164,7 +173,9 @@ private fun TrackItems(tracks: List<com.morepp.gema.data.local.TrackEntity>) {
         tracks.forEach { track ->
             ListItem(
                 headlineContent = { Text(track.title) },
-                supportingContent = { Text(track.artist + (track.album?.let { " • $it" } ?: "")) },
+                supportingContent = {
+                    Text(track.artist + (track.album?.let { stringResource(R.string.track_album_separator) + it } ?: ""))
+                },
                 leadingContent = { Icon(Icons.Rounded.MusicNote, contentDescription = null) }
             )
             HorizontalDivider()
@@ -173,10 +184,10 @@ private fun TrackItems(tracks: List<com.morepp.gema.data.local.TrackEntity>) {
 }
 
 @Composable
-private fun EmptyDestination(title: String, description: String) {
+private fun EmptyDestination(titleRes: Int, descriptionRes: Int) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text(title, style = MaterialTheme.typography.headlineMedium)
-        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(titleRes), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(descriptionRes), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
