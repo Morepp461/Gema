@@ -31,7 +31,7 @@ android {
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 val buildNativeCore by tasks.registering(Exec::class) {
-    workingDir(rootProject.projectDir)
+    workingDir(file("../rust"))
     commandLine(
         "cargo", "ndk",
         "-t", "arm64-v8a", "-t", "armeabi-v7a", "-t", "x86_64",
