@@ -15,6 +15,7 @@ Snapshot: 2026-12-08. Direct versions are pinned in Gradle and Cargo manifests. 
 | Lifecycle | 2.8.7 | Lifecycle-aware state | Apache-2.0 / AndroidX |
 | JNA | 5.16.0 | UniFFI Kotlin native binding runtime | Dual-licensed; preserve the selected artifact's notices |
 | UniFFI | 0.29.5 | Kotlin/Rust bridge | MPL-2.0 / Mozilla |
+| cargo-ndk | 4.1.2 | Build Rust native libraries for Android ABIs | MIT OR Apache-2.0 |
 | thiserror | 2.0 | Typed Rust errors | MIT OR Apache-2.0 |
 | JUnit | 4.13.2 | Unit tests | EPL-1.0 |
 | Robolectric | 4.14.1 | Android JVM tests | MIT |
