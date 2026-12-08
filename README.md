@@ -15,7 +15,9 @@ Phase 0 (project bootstrap) and Phase 1 (core application foundation) are implem
 
 ## Build
 
-Requires JDK 17, Android SDK 35, Gradle 8.11.1, and stable Rust.
+Requires JDK 17, Android SDK 35 + NDK 27.0.12077973, Gradle 8.11.1, stable Rust, and `cargo-ndk` 4.1.2.
+
+Install the Android Rust build tool once with `cargo install cargo-ndk --version 4.1.2 --locked`.
 
 ```sh
 gradle :app:assembleDebug
