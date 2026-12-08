@@ -30,6 +30,31 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+val buildNativeCore by tasks.registering(Exec::class) {
+    workingDir(rootProject.projectDir)
+    commandLine(
+        "cargo", "ndk",
+        "-t", "arm64-v8a", "-t", "armeabi-v7a", "-t", "x86_64",
+        "-o", "app/src/main/jniLibs",
+        "build", "--manifest-path", "rust/Cargo.toml",
+        "-p", "gema-mobile-ffi", "--release"
+    )
+}
+
+val generateUniFfiBindings by tasks.registering(Exec::class) {
+    dependsOn(buildNativeCore)
+    workingDir(rootProject.projectDir)
+    commandLine(
+        "uniffi-bindgen", "generate",
+        "--library", "app/src/main/jniLibs/arm64-v8a/libgema_mobile_ffi.so",
+        "--language", "kotlin",
+        "--config", "rust/crates/mobile_ffi/uniffi.toml",
+        "--out-dir", "app/src/main/java"
+    )
+}
+
+tasks.named("preBuild") { dependsOn(generateUniFfiBindings) }
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.02.00"))
     implementation("androidx.activity:activity-compose:1.10.1")
@@ -47,11 +72,14 @@ dependencies {
     ksp("androidx.room:room-compiler:2.7.0")
     implementation("androidx.datastore:datastore-preferences:1.1.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    implementation("net.java.dev.jna:jna:5.16.0@aar")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
     testImplementation("androidx.room:room-testing:2.7.0")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
