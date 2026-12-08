@@ -16,19 +16,30 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class LibraryPersistenceTest {
-    private lateinit var database: GemaDatabase
+    private val context: Context by lazy { ApplicationProvider.getApplicationContext() }
+    private val databaseName = "gema-persistence-test.db"
+    private var database: GemaDatabase? = null
 
     @Before fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext<Context>(), GemaDatabase::class.java
-        ).allowMainThreadQueries().build()
+        context.deleteDatabase(databaseName)
+        database = openDatabase()
     }
 
-    @After fun tearDown() = database.close()
+    @After fun tearDown() {
+        database?.close()
+        context.deleteDatabase(databaseName)
+    }
 
-    @Test fun insertedTrackIsAvailableFromLibraryFlow() = runBlocking {
+    private fun openDatabase() = Room.databaseBuilder(
+        context, GemaDatabase::class.java, databaseName
+    ).allowMainThreadQueries().build()
+
+    @Test fun librarySurvivesDatabaseCloseAndReopen() = runBlocking {
         val track = TrackEntity("local-1", "provider-1", "Test Song", "Test Artist", null, 180000, null, 1L)
-        database.trackDao().insertAll(listOf(track))
-        assertEquals(listOf(track), database.trackDao().observeAll().first())
+        database!!.trackDao().insertAll(listOf(track))
+        database!!.close()
+        database = openDatabase()
+
+        assertEquals(listOf(track), database!!.trackDao().observeAll().first())
     }
 }
