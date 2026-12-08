@@ -1,0 +1,12 @@
+[package]
+name = "gema-mobile-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+gema-domain = { path = "../domain" }
+uniffi.workspace = true
