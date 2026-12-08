@@ -17,12 +17,10 @@ class MusicRepository(
     val saved: Flow<List<TrackEntity>> = dao.observeSaved()
 
     suspend fun initialize() = withContext(Dispatchers.IO) {
+        val initialCatalog = provider.browse()
         database.withTransaction {
-            if (dao.count() == 0) {
-                when (val result = provider.browse()) {
-                    is ProviderResult.Success -> dao.upsertAll(result.value)
-                    is ProviderResult.Failure -> error("Initial local catalog could not be loaded: ${result.error}")
-                }
+            if (dao.count() == 0 && initialCatalog is ProviderResult.Success) {
+                dao.upsertAll(initialCatalog.value)
             }
         }
     }
@@ -35,7 +33,9 @@ class MusicRepository(
                 dao.upsertAll(result.value)
                 Result.success(Unit)
             }
-            is ProviderResult.Failure -> Result.failure(IllegalStateException("Provider error: ${result.error}"))
+            is ProviderResult.Failure -> Result.failure(
+                IllegalStateException("Provider error: ${result.error}")
+            )
         }
     }
 
