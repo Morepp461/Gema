@@ -35,8 +35,8 @@ val buildNativeCore by tasks.registering(Exec::class) {
     commandLine(
         "cargo", "ndk",
         "-t", "arm64-v8a", "-t", "armeabi-v7a", "-t", "x86_64",
-        "-o", "app/src/main/jniLibs",
-        "build", "--manifest-path", "rust/Cargo.toml",
+        "-o", "../app/src/main/jniLibs",
+        "build",
         "-p", "gema-mobile-ffi", "--release"
     )
 }
