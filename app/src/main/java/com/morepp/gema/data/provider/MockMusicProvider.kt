@@ -17,14 +17,14 @@ class MockMusicProvider : MusicProvider {
         TrackEntity("mock-004", "mock:004", "Intro", "The xx", "xx", 126000, null, 1_735_689_300_000)
     )
 
-    override suspend fun discover(): Result<List<TrackEntity>> = Result.success(tracks)
+    override suspend fun discover(): ProviderResult<List<TrackEntity>> = ProviderResult.Success(tracks)
 
-    override suspend fun search(query: String): Result<List<TrackEntity>> {
-        if (query.isBlank()) return Result.success(emptyList())
-        return Result.success(tracks.filter {
-            it.title.contains(query, ignoreCase = true) ||
-                it.artist.contains(query, ignoreCase = true) ||
-                (it.album?.contains(query, ignoreCase = true) == true)
+    override suspend fun search(query: String): ProviderResult<List<TrackEntity>> {
+        if (query.isBlank()) return ProviderResult.Success(emptyList())
+        return ProviderResult.Success(tracks.filter {
+            it.title.contains(query.trim(), ignoreCase = true) ||
+                it.artist.contains(query.trim(), ignoreCase = true) ||
+                (it.album?.contains(query.trim(), ignoreCase = true) == true)
         })
     }
 }
