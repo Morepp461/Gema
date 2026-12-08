@@ -40,7 +40,8 @@ mod tests {
             title: "  Song ".into(),
             artist: " Artist  ".into(),
             album: Some(" Album ".into()),
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(output.title, "Song");
         assert_eq!(output.artist, "Artist");
         assert_eq!(output.album.as_deref(), Some("Album"));
@@ -49,8 +50,11 @@ mod tests {
     #[test]
     fn exported_operation_returns_typed_validation_error() {
         let error = normalize_track(TrackInput {
-            title: " ".into(), artist: "Artist".into(), album: None,
-        }).unwrap_err();
+            title: " ".into(),
+            artist: "Artist".into(),
+            album: None,
+        })
+        .unwrap_err();
         assert_eq!(error, TrackValidationError::EmptyTitle);
     }
 }
