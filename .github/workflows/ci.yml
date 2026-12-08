@@ -29,7 +29,7 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - name: Install Rust Android tooling
         run: |
-          cargo install cargo-ndk --locked
+          cargo install cargo-ndk --version 4.1.2 --locked
       - name: Build Rust Android libraries
         working-directory: rust
         run: cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../app/src/main/jniLibs build -p gema-mobile-ffi --release
