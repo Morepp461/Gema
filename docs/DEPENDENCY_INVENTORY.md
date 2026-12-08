@@ -26,7 +26,7 @@ Scope: Phase 0 and Phase 1 foundation only.
 - Kotlin 2.1.10 is paired with the matching KSP 2.1.10 plugin line.
 - AGP 8.9.1 and Gradle 8.11.1 are used together in CI.
 - Room is owned only by Kotlin; Rust never opens the Room database.
-- Native Android libraries are built for arm64-v8a, armeabi-v7a and x86_64. The x86_64 ABI supports emulator verification.
+- Minimum Android API is 24, aligned with the Android 7+ QA baseline. Native Android libraries are built for arm64-v8a, armeabi-v7a and x86_64. The x86_64 ABI supports emulator verification.
 - No playback engine, streaming provider, analytics SDK, crash-reporting SDK or cloud backend is introduced in these phases.
 - Versions must be rechecked before upgrades; do not perform broad dependency upgrades without compatibility and migration review.
 
