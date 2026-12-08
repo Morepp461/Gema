@@ -1,6 +1,6 @@
 uniffi::setup_scaffolding!();
 
-#[derive(uniffi::Record)]
+#[derive(Debug, uniffi::Record)]
 pub struct TrackInput {
     pub title: String,
     pub artist: String,
