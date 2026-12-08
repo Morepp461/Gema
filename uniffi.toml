@@ -1,0 +1,3 @@
+[bindings.kotlin]
+package_name = "com.morepp.gema.nativecore"
+cdylib_name = "gema_mobile_ffi"
