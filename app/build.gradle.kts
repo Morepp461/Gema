@@ -45,7 +45,7 @@ val generateUniFfiBindings by tasks.registering(Exec::class) {
     dependsOn(buildNativeCore)
     workingDir(rootProject.projectDir)
     commandLine(
-        "uniffi-bindgen", "generate",
+        "cargo", "run", "--manifest-path", "rust/Cargo.toml", "-p", "gema-uniffi-bindgen", "--", "generate",
         "--library", "app/src/main/jniLibs/arm64-v8a/libgema_mobile_ffi.so",
         "--language", "kotlin",
         "--config", "rust/crates/mobile_ffi/uniffi.toml",
