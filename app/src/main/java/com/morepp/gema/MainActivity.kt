@@ -161,7 +161,7 @@ private fun TrackScreen(state: TrackListState) {
 private fun TrackList(state: TrackListState) {
     when {
         state.loading -> CircularProgressIndicator()
-        state.error != null -> Text(state.error, color = MaterialTheme.colorScheme.error)
+        state.error != null -> Text(stringResource(state.error), color = MaterialTheme.colorScheme.error)
         state.items.isEmpty() -> Text(stringResource(R.string.no_results))
         else -> TrackItems(state.items)
     }
