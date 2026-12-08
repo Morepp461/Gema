@@ -9,4 +9,5 @@ crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 gema-domain = { path = "../domain" }
+thiserror.workspace = true
 uniffi.workspace = true
