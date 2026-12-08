@@ -26,7 +26,10 @@ pub fn normalize_track(input: TrackInput) -> Result<TrackInput, TrackValidationE
     Ok(TrackInput {
         title: input.title.trim().to_owned(),
         artist: input.artist.trim().to_owned(),
-        album: input.album.map(|value| value.trim().to_owned()).filter(|value| !value.is_empty()),
+        album: input
+            .album
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty()),
     })
 }
 
