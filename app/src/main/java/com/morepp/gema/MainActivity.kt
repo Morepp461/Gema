@@ -34,7 +34,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,7 +79,7 @@ private val destinations = listOf(
 
 @Composable
 private fun GemaApp(repository: MusicRepository, settings: SettingsRepository) {
-    val themeMode by settings.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val themeMode by settings.themeMode.collectAsStateWithLifecycle(initial = ThemeMode.SYSTEM)
     val dark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
