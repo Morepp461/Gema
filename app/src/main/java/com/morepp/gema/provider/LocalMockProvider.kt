@@ -4,9 +4,11 @@ import com.morepp.gema.data.TrackEntity
 
 class LocalMockProvider : MusicProvider {
     override val id: String = "gema.mock"
+    override val authenticationState = ProviderAuthenticationState.NotRequired
     override val capabilities = ProviderCapabilities(
         search = true,
         browse = true,
+        metadataResolution = true,
         streamResolution = false,
         playlistRead = false,
         playlistWrite = false,
@@ -32,4 +34,21 @@ class LocalMockProvider : MusicProvider {
                     (it.album?.contains(query, ignoreCase = true) == true)
             }
         )
+
+    override suspend fun resolveMetadata(providerTrackId: String): ProviderResult<TrackEntity> =
+        catalog.firstOrNull { it.providerId == providerTrackId }
+            ?.let { ProviderResult.Success(it) }
+            ?: ProviderResult.Failure(ProviderError.InvalidResponse("Unknown mock track"))
+
+    override suspend fun resolveStream(providerTrackId: String): ProviderResult<String> =
+        ProviderResult.Failure(ProviderError.UnsupportedCapability("streamResolution"))
+
+    override suspend fun readPlaylist(providerPlaylistId: String): ProviderResult<List<TrackEntity>> =
+        ProviderResult.Failure(ProviderError.UnsupportedCapability("playlistRead"))
+
+    override suspend fun writePlaylist(
+        providerPlaylistId: String,
+        tracks: List<TrackEntity>
+    ): ProviderResult<Unit> =
+        ProviderResult.Failure(ProviderError.UnsupportedCapability("playlistWrite"))
 }
